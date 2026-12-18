@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+import { API_BASE_URL } from './apiConfig';
 
 export class AuthApiError extends Error {
   constructor(message, { status = 0, code = 'UNKNOWN_ERROR', fieldErrors = {} } = {}) {

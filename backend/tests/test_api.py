@@ -240,6 +240,13 @@ def test_health_endpoint_connected_and_disconnected(client, monkeypatch):
 
 def test_swagger_openapi_schema_and_cors(client):
     test_client, _, _, _ = client
+    root_res = test_client.get("/")
+    assert root_res.status_code == 200
+    assert root_res.json()["docs"] == "/docs"
+
+    docs_res = test_client.get("/docs")
+    assert docs_res.status_code == 200
+
     schema_res = test_client.get("/openapi.json")
     assert schema_res.status_code == 200
     paths = schema_res.json()["paths"]
@@ -254,15 +261,32 @@ def test_swagger_openapi_schema_and_cors(client):
     ):
         assert expected_path in paths
 
-    cors_res = test_client.options(
-        "/api/documents",
+    for origin in (
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://knowly-ai-fu4e.vercel.app",
+    ):
+        cors_res = test_client.options(
+            "/api/auth/login",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        assert cors_res.status_code == 200
+        assert cors_res.headers.get("access-control-allow-origin") == origin
+        assert cors_res.headers.get("access-control-allow-credentials") == "true"
+
+    blocked_cors = test_client.options(
+        "/api/auth/login",
         headers={
-            "Origin": "http://localhost:5173",
-            "Access-Control-Request-Method": "GET",
+            "Origin": "https://disallowed.example.com",
+            "Access-Control-Request-Method": "POST",
         },
     )
-    assert cors_res.status_code == 200
-    assert cors_res.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert blocked_cors.status_code == 400
+    assert "access-control-allow-origin" not in blocked_cors.headers
 
 
 # -------------------- Authentication --------------------

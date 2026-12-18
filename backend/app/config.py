@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     jwt_remember_expire_minutes: int = Field(default=10080, ge=60)
 
     cors_origins: str = Field(
-        default="http://localhost:5173,http://127.0.0.1:5173"
+        default="http://localhost:5173,http://127.0.0.1:5173,https://knowly-ai-fu4e.vercel.app"
     )
     upload_dir: str = Field(default="uploads")
     max_file_size_mb: int = Field(default=15, ge=1, le=100)
@@ -107,11 +107,19 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        return [
-            origin.strip()
-            for origin in self.cors_origins.split(",")
-            if origin.strip()
-        ]
+        required_origins = (
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "https://knowly-ai-fu4e.vercel.app",
+        )
+        origins: List[str] = []
+        for raw_origin in (*self.cors_origins.split(","), *required_origins):
+            cleaned = raw_origin.strip().rstrip("/")
+            if not cleaned or cleaned == "*":
+                continue
+            if cleaned not in origins:
+                origins.append(cleaned)
+        return origins
 
     @property
     def upload_path(self) -> Path:

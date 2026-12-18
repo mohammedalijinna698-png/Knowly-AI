@@ -1,6 +1,5 @@
+import { API_BASE_URL } from './apiConfig';
 import { AuthApiError, formatHttpFallbackError } from './authApi';
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 async function apiRequest(path, { token, method = 'GET', body, headers = {}, onUnauthorized } = {}) {
   const url = `${API_BASE_URL}${path}`;

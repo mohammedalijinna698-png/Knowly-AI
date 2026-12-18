@@ -15,7 +15,7 @@ class Base(DeclarativeBase):
 
 
 if settings.database_url.startswith("postgresql"):
-    connect_args = {"connect_timeout": 3}
+    connect_args = {"connect_timeout": 10}
 elif settings.database_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 else:

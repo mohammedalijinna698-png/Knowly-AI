@@ -9,16 +9,24 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: WEB_CONCURRENCY
+        value: "1"
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false
+        value: http://localhost:5173,http://127.0.0.1:5173,https://knowly-ai-fu4e.vercel.app
       - key: LLM_PROVIDER
-        value: openai
-      - key: LLM_API_KEY
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
         sync: false
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
       - key: EMBEDDING_API_KEY
         sync: false
       - key: REDIS_URL

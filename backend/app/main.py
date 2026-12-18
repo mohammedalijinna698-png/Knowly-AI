@@ -154,17 +154,10 @@ app.add_middleware(
 
 def _cors_headers_for_request(request: Request) -> dict[str, str]:
     """Ensure CORS headers are preserved even on unhandled 500 ServerErrorMiddleware responses."""
-    origin = request.headers.get("origin")
+    origin = (request.headers.get("origin") or "").strip().rstrip("/")
     if not origin:
         return {}
-    allowed = settings.cors_origin_list
-    if "*" in allowed:
-        return {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Credentials": "true",
-            "Vary": "Origin",
-        }
-    if origin in allowed:
+    if origin in settings.cors_origin_list:
         return {
             "Access-Control-Allow-Origin": origin,
             "Access-Control-Allow-Credentials": "true",
@@ -254,3 +247,13 @@ app.include_router(memory.router)
 app.include_router(agents.router)
 app.include_router(billing.router)
 app.include_router(admin.router)
+
+
+@app.get("/", include_in_schema=False)
+def root_status():
+    return {
+        "status": "ok",
+        "service": settings.app_name,
+        "docs": "/docs",
+        "health": "/api/health",
+    }
